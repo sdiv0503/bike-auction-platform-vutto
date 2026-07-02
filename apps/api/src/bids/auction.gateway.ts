@@ -7,10 +7,11 @@ import {
   WebSocketServer
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { webOrigin } from '../config/origin';
 
 @WebSocketGateway({
   cors: {
-    origin: process.env.WEB_ORIGIN || 'http://localhost:5173',
+    origin: webOrigin(process.env.WEB_ORIGIN),
     credentials: true
   }
 })

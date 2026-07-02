@@ -4,15 +4,16 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { webOrigin } from './config/origin';
 import { RedisIoAdapter } from './realtime/redis-io.adapter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
-  const webOrigin = config.get<string>('WEB_ORIGIN', 'http://localhost:5173');
+  const origin = webOrigin(config.get<string>('WEB_ORIGIN'));
 
   app.enableCors({
-    origin: webOrigin,
+    origin,
     credentials: true
   });
   app.useGlobalPipes(

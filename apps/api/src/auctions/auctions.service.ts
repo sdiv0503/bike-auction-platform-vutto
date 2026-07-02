@@ -67,23 +67,75 @@ export class AuctionsService {
     description: string;
     startingPriceCents: number;
     reservePriceCents?: number;
+    minIncrementCents?: number;
+    photoUrl?: string;
     startsAt: string;
     endsAt: string;
   }) {
     const now = Date.now();
     const startsAt = new Date(input.startsAt);
     const endsAt = new Date(input.endsAt);
+    const { photoUrl, ...auctionInput } = input;
     const status = startsAt.getTime() <= now && endsAt.getTime() > now ? AuctionStatus.LIVE : AuctionStatus.SCHEDULED;
 
     return this.prisma.auction.create({
       data: {
-        ...input,
+        ...auctionInput,
         startsAt,
         endsAt,
         status,
-        currentPriceCents: input.startingPriceCents
+        currentPriceCents: input.startingPriceCents,
+        minIncrementCents: input.minIncrementCents ?? 5000,
+        photos: photoUrl ? { create: [{ url: photoUrl, sortOrder: 0 }] } : undefined
       }
     });
+  }
+
+  async update(
+    id: string,
+    input: {
+      title?: string;
+      make?: string;
+      model?: string;
+      year?: number;
+      mileage?: number;
+      location?: string;
+      condition?: string;
+      description?: string;
+      startingPriceCents?: number;
+      reservePriceCents?: number;
+      minIncrementCents?: number;
+      photoUrl?: string;
+      startsAt?: string;
+      endsAt?: string;
+    }
+  ) {
+    await this.ensureAuction(id);
+    const { photoUrl, startsAt, endsAt, ...rest } = input;
+
+    const updated = await this.prisma.auction.update({
+      where: { id },
+      data: {
+        ...rest,
+        startsAt: startsAt ? new Date(startsAt) : undefined,
+        endsAt: endsAt ? new Date(endsAt) : undefined,
+        version: { increment: 1 }
+      }
+    });
+
+    if (photoUrl) {
+      await this.prisma.bikePhoto.deleteMany({ where: { auctionId: id } });
+      await this.prisma.bikePhoto.create({ data: { auctionId: id, url: photoUrl, sortOrder: 0 } });
+    }
+
+    return updated;
+  }
+
+  async delete(id: string) {
+    await this.ensureAuction(id);
+    await this.prisma.auction.update({ where: { id }, data: { currentHighBidId: null } });
+    await this.prisma.auction.delete({ where: { id } });
+    return { deleted: true };
   }
 
   async transition(id: string, input: { action: 'start' | 'close' | 'cancel' | 'settle' | 'extend'; extendSeconds?: number }) {

@@ -265,7 +265,7 @@ async function main() {
       userId: admin.id,
       type: NotificationType.AUCTION_CLOSED,
       title: 'Operations note',
-      body: 'Seeded marketplace includes live, scheduled, and closed inventory for assignment review.'
+      body: 'Seeded marketplace includes live, scheduled, and closed inventory for local operations testing.'
     }
   });
 }

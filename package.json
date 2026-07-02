@@ -2,7 +2,7 @@
   "name": "vutto-bike-auction-platform",
   "private": true,
   "version": "0.1.0",
-  "description": "Production-grade MVP scaffold for a real-time motorcycle auction platform.",
+  "description": "Production-grade MVP for a real-time motorcycle auction platform.",
   "workspaces": [
     "apps/api",
     "apps/web"

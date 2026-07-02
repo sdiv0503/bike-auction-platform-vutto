@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Role } from '@prisma/client';
@@ -32,6 +32,38 @@ export class AuthService {
     if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
       throw new UnauthorizedException('Invalid email or password.');
     }
+
+    return this.issueToken(user);
+  }
+
+  async googleLogin(idToken: string) {
+    const clientId = this.config.get<string>('GOOGLE_CLIENT_ID');
+    if (!clientId) throw new BadRequestException('Google OAuth is not configured.');
+
+    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`);
+    const payload = (await response.json()) as {
+      aud?: string;
+      email?: string;
+      email_verified?: string;
+      name?: string;
+      error_description?: string;
+    };
+
+    if (!response.ok || payload.aud !== clientId || payload.email_verified !== 'true' || !payload.email) {
+      throw new UnauthorizedException(payload.error_description ?? 'Google sign-in failed.');
+    }
+
+    const user = await this.prisma.user.upsert({
+      where: { email: payload.email.toLowerCase() },
+      update: {
+        displayName: payload.name ?? payload.email
+      },
+      create: {
+        email: payload.email.toLowerCase(),
+        displayName: payload.name ?? payload.email,
+        role: Role.BUYER
+      }
+    });
 
     return this.issueToken(user);
   }

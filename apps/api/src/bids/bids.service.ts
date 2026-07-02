@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { AuctionStatus, HoldStatus, NotificationType, Prisma } from '@prisma/client';
+import { EmailService } from '../email/email.service';
 import { PaymentsService } from '../payments/payments.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuctionGateway } from './auction.gateway';
@@ -10,6 +11,7 @@ export class BidsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly payments: PaymentsService,
+    private readonly email: EmailService,
     private readonly gateway: AuctionGateway
   ) {}
 
@@ -18,6 +20,10 @@ export class BidsService {
 
     if (result.previousHoldId) {
       await this.payments.releaseHold(result.previousHoldId);
+    }
+
+    if (result.previousOutbid) {
+      await this.email.sendOutbidEmail(result.previousOutbid);
     }
 
     this.gateway.emitBidAccepted(input.auctionId, {
@@ -121,6 +127,14 @@ export class BidsService {
           bid,
           auction: updatedAuction,
           previousHoldId: previousHighBid?.hold?.providerPaymentIntentId,
+          previousOutbid: previousHighBid
+            ? {
+                to: previousHighBid.bidder.email,
+                bidderName: bidder.displayName,
+                auctionTitle: auction.title,
+                amountCents: bid.amountCents
+              }
+            : undefined,
           extended: antiSnipe.extended
         };
       },

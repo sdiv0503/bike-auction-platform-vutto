@@ -20,6 +20,11 @@ class RegisterDto extends LoginDto {
   displayName!: string;
 }
 
+class GoogleLoginDto {
+  @IsString()
+  idToken!: string;
+}
+
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
@@ -33,6 +38,11 @@ export class AuthController {
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.auth.login(dto.email, dto.password);
+  }
+
+  @Post('google')
+  google(@Body() dto: GoogleLoginDto) {
+    return this.auth.googleLogin(dto.idToken);
   }
 
   @ApiBearerAuth()

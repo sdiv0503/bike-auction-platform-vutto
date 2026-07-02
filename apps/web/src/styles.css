@@ -15,7 +15,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -176,6 +177,11 @@ input:disabled {
   min-width: 72px;
   color: #fffaf0 !important;
   background: rgba(255, 255, 255, 0.12) !important;
+}
+
+.google-signin-button {
+  min-height: 42px;
+  overflow: hidden;
 }
 
 .control-row {
@@ -429,6 +435,27 @@ input:disabled {
   padding: 32px;
 }
 
+.content-grid.single-column {
+  grid-template-columns: 1fr;
+}
+
+.profile-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0 32px 28px;
+  border: 1px solid #ddd3bf;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ccc2ae;
+}
+
+.profile-summary > div {
+  min-width: 0;
+  background: #fffdf8;
+  padding: 18px;
+}
+
 .profile-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -649,6 +676,12 @@ dd {
   line-height: 1.5;
 }
 
+.muted-copy {
+  margin: 0;
+  color: #667067;
+  line-height: 1.55;
+}
+
 .empty-state {
   min-height: 60vh;
   display: grid;
@@ -692,6 +725,11 @@ dd {
   gap: 8px;
 }
 
+.admin-actions.spaced {
+  margin-top: 18px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .admin-actions button {
   min-height: 42px;
   border-radius: 8px;
@@ -700,6 +738,150 @@ dd {
   cursor: pointer;
   font-weight: 850;
   text-transform: capitalize;
+}
+
+.danger-button {
+  background: #9f2f1f !important;
+}
+
+.ops-grid {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 28px;
+  padding: 0 32px 32px;
+}
+
+.inventory-panel,
+.editor-panel {
+  align-self: start;
+}
+
+.icon-command {
+  min-height: 38px;
+  border-radius: 8px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fffaf0;
+  background: #246b55;
+  cursor: pointer;
+  font-weight: 850;
+}
+
+.inventory-list {
+  display: grid;
+  gap: 8px;
+  max-height: 640px;
+  overflow: auto;
+}
+
+.inventory-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #eadfcb;
+  border-radius: 8px;
+  background: #fffaf0;
+  padding: 9px;
+  cursor: pointer;
+}
+
+.inventory-row.selected {
+  border-color: #246b55;
+  background: #f0f7e8;
+}
+
+.inventory-row img {
+  width: 58px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.inventory-row strong,
+.inventory-row small {
+  display: block;
+  min-width: 0;
+}
+
+.inventory-row small {
+  margin-top: 3px;
+  color: #667067;
+}
+
+.inventory-row b {
+  color: #246b55;
+}
+
+.admin-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-form label {
+  display: grid;
+  gap: 6px;
+  color: #59635b;
+  font-size: 13px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.admin-form input,
+.admin-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d4cab8;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #17211d;
+  padding: 11px 12px;
+  outline: none;
+  text-transform: none;
+}
+
+.admin-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.lifecycle-panel {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #ebe4d6;
+}
+
+.ops-help-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ops-help-grid div {
+  border: 1px solid #ebe4d6;
+  border-radius: 8px;
+  background: #fffaf0;
+  padding: 14px;
+}
+
+.ops-help-grid strong,
+.ops-help-grid span {
+  display: block;
+}
+
+.ops-help-grid span {
+  margin-top: 6px;
+  color: #667067;
+  line-height: 1.5;
 }
 
 .check-list {
@@ -726,7 +908,10 @@ dd {
 
   .metric-strip,
   .content-grid,
-  .profile-grid {
+  .profile-grid,
+  .profile-summary,
+  .ops-grid,
+  .ops-help-grid {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -743,12 +928,20 @@ dd {
   .auction-list,
   .metric-strip,
   .content-grid,
-  .profile-grid,
-  .control-row,
-  dl,
-  .photo-grid,
-  .admin-actions {
+    .profile-grid,
+    .profile-summary,
+    .control-row,
+    dl,
+    .photo-grid,
+    .admin-actions,
+    .ops-grid,
+    .ops-help-grid,
+    .admin-form {
     grid-template-columns: 1fr;
+  }
+
+  .span-2 {
+    grid-column: span 1;
   }
 
   .hero {

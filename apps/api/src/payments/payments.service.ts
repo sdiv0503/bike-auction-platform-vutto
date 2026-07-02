@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PaymentsService {
+  constructor(private readonly config: ConfigService) {}
+
   async authorizeBidDeposit(input: {
     userId: string;
     stripeCustomerId: string;
@@ -9,8 +12,10 @@ export class PaymentsService {
     amountCents: number;
     auctionId: string;
   }) {
+    const provider = this.config.get<string>('PAYMENT_PROVIDER', 'mock');
+
     return {
-      providerPaymentIntentId: `pi_test_${input.auctionId}_${input.userId}_${Date.now()}`,
+      providerPaymentIntentId: `${provider}_hold_${input.auctionId}_${input.userId}_${Date.now()}`,
       amountCents: input.amountCents
     };
   }

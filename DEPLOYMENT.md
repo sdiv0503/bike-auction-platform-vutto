@@ -23,6 +23,21 @@ DIRECT_URL="postgresql://USER:PASSWORD@HOST.REGION.aws.neon.tech/DBNAME?sslmode=
 
 `DATABASE_URL` is the pooled Neon runtime URL. `DIRECT_URL` is the direct Neon migration URL.
 
+Recommended local integration values:
+
+```env
+PAYMENT_PROVIDER="mock"
+RAZORPAY_KEY_ID=""
+RAZORPAY_KEY_SECRET=""
+RESEND_API_KEY=""
+MAIL_FROM="Bike Auctions <noreply@example.test>"
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+VITE_GOOGLE_CLIENT_ID=""
+```
+
+Use Razorpay for India production payments. Use Resend for transactional email. Google sign-in works after creating an OAuth web client and putting the same client ID into `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`.
+
 ## Production Target
 
 Recommended topology:
@@ -31,8 +46,8 @@ Recommended topology:
 - API: NestJS container on Render, Railway, Fly.io, ECS/Fargate, or another Node-capable platform.
 - Database: Neon managed PostgreSQL.
 - Realtime: managed Redis such as Upstash, Redis Cloud, ElastiCache, or Railway Redis.
-- Payments: Stripe test mode for assignment review.
-- Email: Resend/SendGrid for production; in-app notifications remain the source of truth.
+- Payments: Razorpay for India cards/UPI/netbanking; mock mode for local verification.
+- Email: Resend for transactional outbid emails; in-app notifications remain the source of truth.
 
 ## Environment Variables
 
@@ -47,6 +62,10 @@ Set all values from `.env.example`:
 - `STRIPE_SECRET_KEY`
 - `GOOGLE_CLIENT_ID`
 - `GOOGLE_CLIENT_SECRET`
+- `VITE_GOOGLE_CLIENT_ID`
+- `PAYMENT_PROVIDER`
+- `RAZORPAY_KEY_ID`
+- `RAZORPAY_KEY_SECRET`
 - `RESEND_API_KEY`
 - `MAIL_FROM`
 - `API_PORT`
@@ -77,7 +96,7 @@ Smoke test:
 ## Release Checklist
 
 1. Apply Prisma migrations to Neon.
-2. Seed only non-production/demo databases.
+2. Seed only non-production databases.
 3. Verify `/health`, `/ready`, and `/docs`.
 4. Confirm Redis connectivity for Socket.io adapter.
 5. Verify CORS `WEB_ORIGIN` matches the deployed frontend.

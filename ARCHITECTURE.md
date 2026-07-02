@@ -2,7 +2,7 @@
 
 ## System Shape
 
-The platform is a responsive web app with a NestJS API, React frontend, Neon PostgreSQL database, Redis realtime layer, and replaceable payment/email adapters.
+The platform is a responsive web app with a NestJS API, React frontend, Neon PostgreSQL database, Redis realtime layer, Google Identity Services, and replaceable payment/email adapters.
 
 ```mermaid
 flowchart LR
@@ -11,8 +11,9 @@ flowchart LR
   API --> Neon[("Neon PostgreSQL")]
   API --> Redis[("Redis pub/sub")]
   Gateway --> Redis
-  API --> Payments["Stripe test-mode adapter"]
-  API --> Email["Email adapter placeholder"]
+  API --> Payments["Payment adapter mock/Razorpay-ready"]
+  API --> Email["Resend email adapter"]
+  Browser --> Google["Google Identity Services"]
 ```
 
 ## Core Modules
@@ -20,7 +21,8 @@ flowchart LR
 - `AuthModule` handles registration, login, JWT issue/validation, and profile aggregation.
 - `AuctionsModule` handles browsing, filtering, admin lifecycle actions, and watchlist state.
 - `BidsModule` owns bid placement, bid history, WebSocket broadcasts, and bid-rule tests.
-- `PaymentsModule` provides a test-mode deposit authorization abstraction.
+- `PaymentsModule` provides a provider-neutral test-mode deposit authorization abstraction, with Razorpay envs documented for India production use.
+- `EmailModule` sends optional outbid emails through Resend and safely no-ops when no API key is configured.
 - `PrismaModule` centralizes database access.
 
 ## Bid Correctness
@@ -85,13 +87,14 @@ Recommended production additions:
 
 - Passwords are hashed with bcrypt.
 - JWT access tokens are signed server-side.
+- Google sign-in verifies the Google ID token on the API and checks the configured client audience.
 - Admin lifecycle routes require `Role.ADMIN`.
 - Bidding requires a verified payment method marker.
-- Payment implementation is test-mode only and stores provider IDs, not raw card data.
+- Payment implementation uses mock mode by default and stores provider IDs, not raw card data.
 
-## Assignment Trade-Offs
+## Trade-Offs
 
-- Google OAuth and real Stripe SetupIntent flows are represented as replaceable adapters/scaffolding, not live external integrations.
-- Email notifications are stored in-app; production would connect Resend/SendGrid and retry delivery through a queue.
+- Razorpay Checkout/UPI is the recommended India production payment integration. Local development keeps bidding deposits in mock/test mode so the app can run without live payment credentials.
+- Email notifications are stored in-app and outbid email is sent through Resend when configured. Production should retry delivery through a queue.
 - Auction close scheduling is exposed through lifecycle controls; a production deployment should add a worker process for scheduled close jobs.
-- Seed data intentionally resets demo marketplace tables so reviewers get a predictable state.
+- Seed data intentionally resets marketplace tables so local runs start from a predictable state.

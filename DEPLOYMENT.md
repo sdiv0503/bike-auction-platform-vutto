@@ -82,6 +82,14 @@ npm.cmd run test
 npm.cmd run build
 ```
 
+For production database changes, use:
+
+```powershell
+npm.cmd run db:deploy
+```
+
+`db:migrate` is for local development. Hosted environments should use `db:deploy`.
+
 Smoke test:
 
 1. Start Redis and the API/web dev servers.
@@ -101,6 +109,27 @@ Smoke test:
 4. Confirm Redis connectivity for Socket.io adapter.
 5. Verify CORS `WEB_ORIGIN` matches the deployed frontend.
 6. Run a concurrent bid smoke test against one live auction.
+
+## Suggested Hosted Commands
+
+API service:
+
+```bash
+npm install
+npm run db:generate
+npm run db:deploy
+npm run build -w apps/api
+npm run start -w apps/api
+```
+
+Web service:
+
+```bash
+npm install
+npm run build -w apps/web
+```
+
+The API supports both `API_PORT` and the platform-provided `PORT`.
 
 ## Assumptions
 

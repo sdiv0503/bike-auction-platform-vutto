@@ -34,7 +34,8 @@ async function bootstrap() {
     .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swaggerConfig));
 
-  await app.listen(config.get<number>('API_PORT', 3000));
+  const port = config.get<number>('API_PORT') ?? config.get<number>('PORT') ?? 3000;
+  await app.listen(port);
 }
 
 bootstrap();

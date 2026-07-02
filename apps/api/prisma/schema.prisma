@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  BUYER
+  ADMIN
+}
+
+enum AuctionStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  CLOSED
+  SETTLED
+  CANCELLED
+}
+
+enum BidStatus {
+  ACCEPTED
+  REJECTED
+}
+
+enum HoldStatus {
+  AUTHORIZED
+  RELEASED
+  CAPTURED
+  FAILED
+}
+
+enum NotificationType {
+  OUTBID
+  AUCTION_WON
+  AUCTION_CLOSED
+}
+
+model User {
+  id                     String          @id @default(cuid())
+  email                  String          @unique
+  passwordHash           String?
+  displayName            String
+  role                   Role            @default(BUYER)
+  stripeCustomerId       String?
+  defaultPaymentMethodId String?
+  paymentVerifiedAt      DateTime?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+  bids                   Bid[]
+  watches                Watch[]
+  notifications          Notification[]
+  depositHolds           DepositHold[]
+}
+
+model Auction {
+  id                      String          @id @default(cuid())
+  title                   String
+  vin                     String          @unique
+  make                    String
+  model                   String
+  year                    Int
+  mileage                 Int
+  location                String
+  condition               String
+  description             String
+  startingPriceCents      Int
+  reservePriceCents       Int?
+  currentPriceCents       Int
+  minIncrementCents       Int             @default(5000)
+  status                  AuctionStatus   @default(DRAFT)
+  startsAt                DateTime
+  endsAt                  DateTime
+  antiSnipeWindowSeconds  Int             @default(120)
+  antiSnipeExtendSeconds  Int             @default(120)
+  antiSnipeExtensionCount Int             @default(0)
+  maxAntiSnipeExtensions  Int             @default(10)
+  version                 Int             @default(0)
+  currentHighBidId        String?         @unique
+  currentHighBid          Bid?            @relation("CurrentHighBid", fields: [currentHighBidId], references: [id])
+  bids                    Bid[]           @relation("AuctionBids")
+  photos                  BikePhoto[]
+  watches                 Watch[]
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  @@index([status, endsAt])
+  @@index([make, model])
+}
+
+model BikePhoto {
+  id        String  @id @default(cuid())
+  auctionId String
+  url       String
+  sortOrder Int     @default(0)
+  auction   Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+}
+
+model Bid {
+  id          String       @id @default(cuid())
+  auctionId   String
+  bidderId    String
+  amountCents Int
+  status      BidStatus    @default(ACCEPTED)
+  acceptedAt  DateTime     @default(now())
+  auction     Auction      @relation("AuctionBids", fields: [auctionId], references: [id], onDelete: Cascade)
+  bidder      User         @relation(fields: [bidderId], references: [id])
+  highFor     Auction?     @relation("CurrentHighBid")
+  hold        DepositHold?
+
+  @@index([auctionId, acceptedAt])
+  @@index([bidderId, acceptedAt])
+}
+
+model DepositHold {
+  id                        String     @id @default(cuid())
+  userId                    String
+  bidId                     String     @unique
+  amountCents               Int
+  providerPaymentIntentId   String
+  status                    HoldStatus @default(AUTHORIZED)
+  createdAt                 DateTime   @default(now())
+  updatedAt                 DateTime   @updatedAt
+  user                      User       @relation(fields: [userId], references: [id])
+  bid                       Bid        @relation(fields: [bidId], references: [id], onDelete: Cascade)
+}
+
+model Watch {
+  id        String   @id @default(cuid())
+  userId    String
+  auctionId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  auction   Auction  @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, auctionId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

@@ -34,8 +34,14 @@ async function bootstrap() {
     .build();
   SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, swaggerConfig));
 
-  const port = config.get<number>('API_PORT') ?? config.get<number>('PORT') ?? 3000;
+  const port = parsePort(config.get<string>('API_PORT')) ?? parsePort(config.get<string>('PORT')) ?? 3000;
   await app.listen(port);
+}
+
+function parsePort(value?: string) {
+  if (!value?.trim()) return undefined;
+  const port = Number(value);
+  return Number.isInteger(port) && port >= 0 && port < 65536 ? port : undefined;
 }
 
 bootstrap();

@@ -68,7 +68,7 @@ Set all values from `.env.example`:
 - `RAZORPAY_KEY_SECRET`
 - `RESEND_API_KEY`
 - `MAIL_FROM`
-- `API_PORT`
+- `API_PORT` for local/manual hosting only; omit it on Render so the platform-provided `PORT` is used.
 
 For a deployed frontend, set `VITE_API_URL` at build time to the public API URL.
 
@@ -129,7 +129,7 @@ npm install
 npm run build -w apps/web
 ```
 
-The API supports both `API_PORT` and the platform-provided `PORT`.
+The API supports both `API_PORT` and the platform-provided `PORT`. On Render, do not create an empty `API_PORT` variable; leave it unset.
 
 ## Assumptions
 

@@ -29,7 +29,7 @@ import {
 import { io } from 'socket.io-client';
 import './styles.css';
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
 
 declare global {
@@ -209,7 +209,7 @@ function auctionPayload(form: AuctionForm, includeVin: boolean) {
 
 function friendlyError(error: unknown) {
   if (!(error instanceof Error)) return 'Something went wrong. Please try again.';
-  if (error.message.includes('Failed to fetch')) return 'Cannot reach the API. Check that npm.cmd run dev is still running.';
+  if (error.message.includes('Failed to fetch')) return `Cannot reach the API at ${API_URL}. Check VITE_API_URL and confirm the API /health endpoint is live.`;
   if (error.message.includes('minimum acceptable bid')) return error.message;
   if (error.message.includes('high bidder')) return 'You are already leading this auction.';
   if (error.message.includes('payment method')) return 'Sign in with the seeded bidder account or add a verified test payment method.';
